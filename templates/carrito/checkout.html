@@ -1,0 +1,363 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - Tienda de Fútbol{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header del Checkout -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'productos:inicio' %}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'carrito:ver_carrito' %}">Carrito</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+                </ol>
+            </nav>
+            
+            <h1 class="mb-3">
+                <i class="fas fa-credit-card me-3"></i>
+                Finalizar Compra
+            </h1>
+            
+            <!-- Indicador de Progreso -->
+            <div class="checkout-progress mb-4">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="step completed">
+                            <i class="fas fa-shopping-cart"></i>
+                            <div class="step-title">Carrito</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="step active">
+                            <i class="fas fa-credit-card"></i>
+                            <div class="step-title">Checkout</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="step">
+                            <i class="fas fa-check"></i>
+                            <div class="step-title">Confirmación</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <form method="post" action="{% url 'carrito:procesar_checkout' %}" id="checkout-form">
+        {% csrf_token %}
+        <div class="row">
+            <!-- Formulario de Checkout -->
+            <div class="col-lg-8">
+                <!-- Información Personal -->
+                <div class="checkout-section card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user me-2"></i>
+                            Información Personal
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nombre" class="form-label">Nombre *</label>
+                                <input type="text" class="form-control" id="nombre" name="nombre" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="apellido" class="form-label">Apellido *</label>
+                                <input type="text" class="form-control" id="apellido" name="apellido" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="telefono" class="form-label">Teléfono *</label>
+                                <input type="tel" class="form-control" id="telefono" name="telefono" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dirección de Envío -->
+                <div class="checkout-section card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-shipping-fast me-2"></i>
+                            Dirección de Envío
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label for="direccion" class="form-label">Dirección *</label>
+                                <input type="text" class="form-control" id="direccion" name="direccion" 
+                                       placeholder="Calle, número, apartamento" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="ciudad" class="form-label">Ciudad *</label>
+                                <input type="text" class="form-control" id="ciudad" name="ciudad" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="codigo_postal" class="form-label">Código Postal *</label>
+                                <input type="text" class="form-control" id="codigo_postal" name="codigo_postal" required>
+                            </div>
+                        </div>
+                        
+                        {% if envio_gratis %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-truck me-2"></i>
+                            <strong>¡Envío gratis!</strong> Tu pedido califica para envío gratuito.
+                        </div>
+                        {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Costo de envío: ${{ costo_envio }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Método de Pago -->
+                <div class="checkout-section card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-credit-card me-2"></i>
+                            Método de Pago
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="metodo_pago" id="efectivo" value="EFECTIVO" checked>
+                                    <label class="form-check-label" for="efectivo">
+                                        <i class="fas fa-money-bill-wave me-2"></i>
+                                        Pago en Efectivo (Contra entrega)
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="metodo_pago" id="tarjeta" value="TARJETA">
+                                    <label class="form-check-label" for="tarjeta">
+                                        <i class="fas fa-credit-card me-2"></i>
+                                        Tarjeta de Crédito/Débito
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="metodo_pago" id="transferencia" value="TRANSFERENCIA">
+                                    <label class="form-check-label" for="transferencia">
+                                        <i class="fas fa-university me-2"></i>
+                                        Transferencia Bancaria
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="payment-info mt-3 p-3 bg-light rounded">
+                            <p class="mb-0 text-muted">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                <strong>Pago seguro:</strong> Todos los métodos de pago son seguros y están protegidos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notas Adicionales -->
+                <div class="checkout-section card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-comment me-2"></i>
+                            Notas Adicionales (Opcional)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" id="notas" name="notas" rows="3" 
+                                  placeholder="Instrucciones especiales de entrega, comentarios, etc."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Resumen del Pedido -->
+            <div class="col-lg-4">
+                <div class="order-summary">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-receipt me-2"></i>
+                                Resumen del Pedido
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Productos -->
+                            <h6 class="mb-3">Productos ({{ total_items }})</h6>
+                            {% for item in items %}
+                            <div class="order-item d-flex mb-3">
+                                <div class="item-image me-3">
+                                    {% if item.producto.imagen %}
+                                        <img src="{{ item.producto.imagen.url }}" 
+                                             class="rounded" 
+                                             style="width: 50px; height: 50px; object-fit: cover;"
+                                             alt="{{ item.producto.nombre }}">
+                                    {% else %}
+                                        <div class="bg-light d-flex align-items-center justify-content-center rounded" 
+                                             style="width: 50px; height: 50px;">
+                                            <i class="fas fa-image text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="item-details flex-grow-1">
+                                    <div class="item-name fw-bold">{{ item.producto.nombre }}</div>
+                                    <div class="item-quantity text-muted small">Cantidad: {{ item.cantidad }}</div>
+                                    <div class="item-price">${{ item.get_precio_total }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            
+                            <hr>
+                            
+                            <!-- Totales -->
+                            <div class="order-totals">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Subtotal:</span>
+                                    <span>${{ total_precio }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Envío:</span>
+                                    <span>
+                                        {% if envio_gratis %}
+                                            <span class="text-success">Gratis</span>
+                                        {% else %}
+                                            ${{ costo_envio }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between fs-5 fw-bold">
+                                    <span>Total:</span>
+                                    <span class="text-success">${{ total_final }}</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Botones de Acción -->
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-futbol btn-lg">
+                                    <i class="fas fa-check me-2"></i>
+                                    Confirmar Pedido
+                                </button>
+                                
+                                <a href="{% url 'carrito:ver_carrito' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Volver al Carrito
+                                </a>
+                            </div>
+                            
+                            <!-- Políticas -->
+                            <div class="policies mt-4 pt-3 border-top">
+                                <div class="policy-item mb-2">
+                                    <i class="fas fa-truck text-muted me-2"></i>
+                                    <small class="text-muted">Entrega en 3-5 días hábiles</small>
+                                </div>
+                                <div class="policy-item mb-2">
+                                    <i class="fas fa-undo text-muted me-2"></i>
+                                    <small class="text-muted">30 días para devoluciones</small>
+                                </div>
+                                <div class="policy-item">
+                                    <i class="fas fa-shield-alt text-muted me-2"></i>
+                                    <small class="text-muted">Garantía de satisfacción</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+.checkout-progress .step {
+    padding: 20px 10px;
+    position: relative;
+}
+
+.checkout-progress .step i {
+    font-size: 2rem;
+    color: #ddd;
+    margin-bottom: 10px;
+}
+
+.checkout-progress .step.completed i {
+    color: var(--verde-futbol);
+}
+
+.checkout-progress .step.active i {
+    color: var(--verde-oscuro);
+}
+
+.checkout-progress .step-title {
+    font-weight: 600;
+    color: #666;
+}
+
+.checkout-progress .step.completed .step-title,
+.checkout-progress .step.active .step-title {
+    color: var(--verde-futbol);
+}
+
+.checkout-section {
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.order-item {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #eee;
+}
+
+.order-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+</style>
+
+<script>
+document.getElementById('checkout-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Validar formulario
+    if (this.checkValidity()) {
+        // Mostrar loading
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Procesando...';
+        submitBtn.disabled = true;
+        
+        // Enviar formulario
+        setTimeout(() => {
+            this.submit();
+        }, 1000);
+    } else {
+        this.classList.add('was-validated');
+    }
+});
+
+// Validación en tiempo real
+document.querySelectorAll('input[required]').forEach(input => {
+    input.addEventListener('blur', function() {
+        if (this.value.trim() === '') {
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        }
+    });
+});
+</script>
+{% endblock %}

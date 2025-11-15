@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Tienda de Fútbol{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header-futbol">
+      <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+          <a class="navbar-brand fw-bold" href="{% url 'productos:inicio' %}">
+            <i class="fas fa-futbol me-2"></i>
+            Gol Total
+          </a>
+
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarNav"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'productos:inicio' %}">
+                  <i class="fas fa-home me-1"></i>Inicio
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'productos:lista' %}">
+                  <i class="fas fa-shopping-bag me-1"></i>Productos
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'productos:destacados' %}">
+                  <i class="fas fa-star me-1"></i>Destacados
+                </a>
+              </li>
+            </ul>
+            <!-- Búsqueda -->
+            <form
+              class="d-flex me-3"
+              method="GET"
+              action="{% url 'productos:lista' %}"
+            >
+              <div class="input-group">
+                <input
+                  class="form-control"
+                  type="search"
+                  name="q"
+                  placeholder="Buscar productos..."
+                  value="{{ request.GET.q }}"
+                />
+                <button class="btn btn-outline-light" type="submit">
+                  <i class="fas fa-search"></i>
+                </button>
+              </div>
+            </form>
+
+            <!-- Carrito -->
+            <ul class="navbar-nav">
+              <!-- Notificaciones -->
+              <li class="nav-item">
+                <a
+                  class="nav-link position-relative"
+                  href="{% url 'notificaciones:lista' %}"
+                  id="notif-link"
+                  title="Notificaciones"
+                >
+                  <i class="fas fa-bell fs-5"></i>
+                  {% if notificaciones_no_leidas > 0 %}
+                  <span
+                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                    id="notif-count"
+                  >
+                    {{ notificaciones_no_leidas }}
+                  </span>
+                  {% endif %}
+                </a>
+              </li>
+              <li class="nav-item">
+                <a
+                  class="nav-link position-relative"
+                  href="{% url 'carrito:ver_carrito' %}"
+                  id="cart-link"
+                >
+                  <i class="fas fa-shopping-cart fs-5"></i>
+                  <span
+                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                    id="cart-count"
+                  >
+                    0
+                  </span>
+                </a>
+              </li>
+              {% if user.is_authenticated %}
+              <!-- Usuario autenticado -->
+              <li class="nav-item dropdown">
+                <a
+                  class="nav-link dropdown-toggle"
+                  href="#"
+                  id="userDropdown"
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i class="fas fa-user me-1"></i>{{ user.username }}
+                </a>
+                <ul
+                  class="dropdown-menu dropdown-menu-end"
+                  aria-labelledby="userDropdown"
+                >
+                  {% if user.is_staff %}
+                  <li>
+                    <a class="dropdown-item" href="/admin/" target="_blank">
+                      <i class="fas fa-user-shield me-1"></i>Panel Admin
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider" /></li>
+                  {% endif %}
+                  <li>
+                    <a class="dropdown-item" href="{% url 'usuarios:perfil' %}">
+                      <i class="fas fa-id-card me-1"></i>Mi Perfil
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider" /></li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pedidos:historial' %}"
+                    >
+                      <i class="fas fa-box-open me-1"></i>Mis pedidos
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'usuarios:logout' %}">
+                      <i class="fas fa-sign-out-alt me-1"></i>Cerrar sesión
+                    </a>
+                  </li>
+                </ul>
+              </li>
+              {% else %}
+              <!-- Usuario no autenticado -->
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'usuarios:login' %}">
+                  <i class="fas fa-sign-in-alt me-1"></i>Acceder
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'usuarios:registro' %}">
+                  <i class="fas fa-user-plus me-1"></i>Registrarse
+                </a>
+              </li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">{% block content %}{% endblock %}</main>
+
+    <!-- Footer -->
+    <footer class="footer-futbol mt-5">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-4">
+            <h5><i class="fas fa-futbol me-2"></i>Gol Total</h5>
+            <p>
+              Tu tienda especializada en artículos de fútbol. Los mejores
+              productos para los verdaderos fanáticos del deporte rey.
+            </p>
+          </div>
+          <div class="col-md-4">
+            <h5>Enlaces Rápidos</h5>
+            <ul class="list-unstyled">
+              <li>
+                <a href="{% url 'productos:inicio' %}" class="footer-link"
+                  >Inicio</a
+                >
+              </li>
+              <li>
+                <a href="{% url 'productos:lista' %}" class="footer-link"
+                  >Productos</a
+                >
+              </li>
+              <li>
+                <a href="{% url 'productos:destacados' %}" class="footer-link"
+                  >Destacados</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div class="col-md-4">
+            <h5>Contacto</h5>
+            <p><i class="fas fa-phone me-2"></i>+51 xxx xxx xxx</p>
+            <p><i class="fas fa-envelope me-2"></i>info@goltotal.com</p>
+            <div class="social-links">
+              <a href="#" class="text-white me-3"
+                ><i class="fab fa-facebook-f"></i
+              ></a>
+              <a href="#" class="text-white me-3"
+                ><i class="fab fa-instagram"></i
+              ></a>
+              <a href="#" class="text-white me-3"
+                ><i class="fab fa-twitter"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+        <hr class="my-4" />
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <p class="mb-0">
+              &copy; 2025 Gol Total. Todos los derechos reservados.
+            </p>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <small>Desarrollado con Django</small>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Funcionalidad Global del Carrito -->
+    <script>
+      // Función para obtener cookie CSRF
+      function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+          const cookies = document.cookie.split(";");
+          for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === name + "=") {
+              cookieValue = decodeURIComponent(
+                cookie.substring(name.length + 1)
+              );
+              break;
+            }
+          }
+        }
+        return cookieValue;
+      }
+
+      // Actualizar contador del carrito
+      function actualizarContadorCarrito(count) {
+        const cartCount = document.getElementById("cart-count");
+        if (cartCount) {
+          cartCount.textContent = count || 0;
+          cartCount.style.display = count > 0 ? "inline" : "none";
+        }
+      }
+
+      // Función global para agregar al carrito
+      function agregarAlCarrito(productoId, cantidad = 1) {
+        fetch('{% url "carrito:agregar" %}', {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken"),
+          },
+          body: JSON.stringify({
+            producto_id: productoId,
+            cantidad: cantidad,
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              // Mostrar mensaje de éxito
+              mostrarNotificacion(data.message, "success");
+              // Actualizar contador
+              actualizarContadorCarrito(data.total_items);
+            } else {
+              mostrarNotificacion(data.message, "error");
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            mostrarNotificacion(
+              "Error al agregar el producto al carrito",
+              "error"
+            );
+          });
+      }
+
+      // Función para mostrar notificaciones
+      function mostrarNotificacion(mensaje, tipo = "info") {
+        // Crear elemento de notificación
+        const notification = document.createElement("div");
+        notification.className = `alert alert-${
+          tipo === "success" ? "success" : "danger"
+        } alert-dismissible fade show position-fixed`;
+        notification.style.cssText =
+          "top: 20px; right: 20px; z-index: 9999; min-width: 300px;";
+        notification.innerHTML = `
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        // Agregar al DOM
+        document.body.appendChild(notification);
+
+        // Auto-remove después de 5 segundos
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.remove();
+          }
+        }, 5000);
+      }
+
+      // Cargar contador del carrito al cargar la página
+      document.addEventListener("DOMContentLoaded", function () {
+        fetch('{% url "carrito:api_count" %}')
+          .then((response) => response.json())
+          .then((data) => {
+            actualizarContadorCarrito(data.count);
+          })
+          .catch((error) =>
+            console.log("Error cargando contador del carrito:", error)
+          );
+      });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

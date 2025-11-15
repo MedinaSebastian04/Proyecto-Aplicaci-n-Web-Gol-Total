@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Historial de Pedidos{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">
+                <i class="fas fa-history me-2"></i>Historial de Pedidos
+            </h1>
+            <p class="text-muted">Revisa todos tus pedidos anteriores y su estado actual.</p>
+        </div>
+    </div>
+
+    {% if pedidos %}
+    <!-- Lista de pedidos -->
+    <div class="row">
+        {% for pedido in pedidos %}
+        <div class="col-12 mb-4">
+            <div class="card order-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">Pedido {{ pedido.numero_pedido }}</h5>
+                        <small class="text-muted">{{ pedido.fecha_creacion|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge {% if pedido.estado == 'ENTREGADO' %}bg-success{% elif pedido.estado == 'CANCELADO' %}bg-danger{% elif pedido.estado == 'ENVIADO' %}bg-info{% elif pedido.estado == 'PROCESANDO' %}bg-warning{% else %}bg-secondary{% endif %}">
+                            {{ pedido.get_estado_display }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="order-details">
+                                <p class="mb-2">
+                                    <strong>Items:</strong> {{ pedido.get_total_items }} producto{{ pedido.get_total_items|pluralize }}
+                                </p>
+                                <p class="mb-2">
+                                    <strong>Método de pago:</strong> {{ pedido.get_metodo_pago_display }}
+                                </p>
+                                <p class="mb-2">
+                                    <strong>Dirección:</strong> {{ pedido.direccion }}, {{ pedido.ciudad }}
+                                </p>
+                                {% if pedido.pagado %}
+                                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>Pagado</span>
+                                {% else %}
+                                    <span class="badge bg-warning"><i class="fas fa-clock me-1"></i>Pendiente de pago</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="order-total mb-3">
+                                <h4 class="text-success">${{ pedido.total }}</h4>
+                            </div>
+                            <div class="order-actions">
+                                <a href="{% url 'pedidos:detalle' pedido.numero_pedido %}" 
+                                   class="btn btn-futbol btn-sm me-2">
+                                    <i class="fas fa-eye me-1"></i>Ver Detalles
+                                </a>
+                                <a href="{% url 'pedidos:seguimiento' %}?numero={{ pedido.numero_pedido }}" 
+                                   class="btn btn-outline-futbol btn-sm">
+                                    <i class="fas fa-truck me-1"></i>Rastrear
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% else %}
+    <!-- No hay pedidos -->
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-shopping-bag" style="font-size: 4rem; color: var(--gris-medio);"></i>
+        </div>
+        <h3 class="mb-3">No tienes pedidos aún</h3>
+        <p class="text-muted mb-4">
+            ¡Explora nuestro catálogo y realiza tu primera compra!
+        </p>
+        <div>
+            <a href="{% url 'productos:lista' %}" class="btn btn-futbol me-2">
+                <i class="fas fa-shopping-cart me-2"></i>Explorar Productos
+            </a>
+            <a href="{% url 'productos:destacados' %}" class="btn btn-outline-futbol">
+                <i class="fas fa-star me-2"></i>Ver Destacados
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.order-card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    transition: box-shadow 0.3s ease;
+}
+
+.order-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.order-card .card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.order-details p {
+    margin-bottom: 0.5rem;
+}
+
+.order-total h4 {
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.badge {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+}
+</style>
+{% endblock %}

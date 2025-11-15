@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Seguimiento de Pedido{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="mb-3">
+                <i class="fas fa-search me-2"></i>Rastrear Pedido
+            </h1>
+            <p class="text-muted">Ingresa el número de tu pedido para conocer su estado actual</p>
+        </div>
+    </div>
+
+    <!-- Formulario de búsqueda -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-6">
+            <div class="card tracking-card">
+                <div class="card-body p-4">
+                    <form method="get" class="tracking-form">
+                        <div class="mb-3">
+                            <label for="numero" class="form-label">
+                                <i class="fas fa-hashtag me-1"></i>Número de Pedido
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="numero" 
+                                   name="numero" 
+                                   placeholder="Ejemplo: PED-ABC12345"
+                                   value="{{ numero_pedido }}"
+                                   required>
+                            <small class="form-text text-muted">
+                                El número de pedido se encuentra en tu email de confirmación
+                            </small>
+                        </div>
+                        <button type="submit" class="btn btn-futbol w-100">
+                            <i class="fas fa-search me-2"></i>Buscar Pedido
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if numero_pedido and not pedido %}
+    <!-- Pedido no encontrado -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                <h4>Pedido no encontrado</h4>
+                <p class="mb-0">No se encontró ningún pedido con el número <strong>{{ numero_pedido }}</strong></p>
+                <small class="text-muted">Verifica que el número esté correcto e intenta nuevamente</small>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if pedido %}
+    <!-- Información del pedido encontrado -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Header del pedido -->
+            <div class="card mb-4">
+                <div class="card-header bg-futbol text-white">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h4 class="mb-1">
+                                <i class="fas fa-file-invoice me-2"></i>Pedido {{ pedido.numero_pedido }}
+                            </h4>
+                            <small>Realizado el {{ pedido.fecha_creacion|date:"d/m/Y" }}</small>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <span class="badge {% if pedido.estado == 'ENTREGADO' %}bg-success{% elif pedido.estado == 'CANCELADO' %}bg-danger{% elif pedido.estado == 'ENVIADO' %}bg-info{% elif pedido.estado == 'PROCESANDO' %}bg-warning{% else %}bg-secondary{% endif %} fs-6 p-2">
+                                {{ pedido.get_estado_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-user me-2"></i>Información del Cliente</h6>
+                            <p class="mb-1">{{ pedido.nombre }} {{ pedido.apellido }}</p>
+                            <p class="mb-1 text-muted">{{ pedido.email }}</p>
+                            <p class="mb-0 text-muted">{{ pedido.telefono }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-map-marker-alt me-2"></i>Dirección de Entrega</h6>
+                            <p class="mb-1">{{ pedido.direccion }}</p>
+                            <p class="mb-0 text-muted">{{ pedido.ciudad }}, {{ pedido.codigo_postal }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline de seguimiento -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-truck me-2"></i>Estado del Pedido</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="tracking-timeline">
+                        <!-- Pendiente -->
+                        <div class="timeline-step {% if pedido.estado != 'CANCELADO' %}completed{% endif %}">
+                            <div class="timeline-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Pedido Recibido</h6>
+                                <p class="text-muted mb-0">Hemos recibido tu pedido</p>
+                                <small class="text-muted">{{ pedido.fecha_creacion|date:"d/m/Y H:i" }}</small>
+                            </div>
+                        </div>
+
+                        <!-- Confirmado -->
+                        <div class="timeline-step {% if pedido.estado in 'CONFIRMADO,PROCESANDO,ENVIADO,ENTREGADO' %}completed{% elif pedido.estado == 'PENDIENTE' %}active{% endif %}">
+                            <div class="timeline-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Pedido Confirmado</h6>
+                                <p class="text-muted mb-0">Tu pedido ha sido confirmado</p>
+                                {% if pedido.estado in 'CONFIRMADO,PROCESANDO,ENVIADO,ENTREGADO' %}
+                                    <small class="text-muted">Confirmado</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Procesando -->
+                        <div class="timeline-step {% if pedido.estado in 'PROCESANDO,ENVIADO,ENTREGADO' %}{% if pedido.estado == 'PROCESANDO' %}active{% else %}completed{% endif %}{% endif %}">
+                            <div class="timeline-icon">
+                                <i class="fas fa-cog"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Preparando Pedido</h6>
+                                <p class="text-muted mb-0">Estamos preparando tu pedido</p>
+                                {% if pedido.estado in 'ENVIADO,ENTREGADO' %}
+                                    <small class="text-muted">Preparado</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Enviado -->
+                        <div class="timeline-step {% if pedido.estado in 'ENVIADO,ENTREGADO' %}{% if pedido.estado == 'ENVIADO' %}active{% else %}completed{% endif %}{% endif %}">
+                            <div class="timeline-icon">
+                                <i class="fas fa-shipping-fast"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Pedido Enviado</h6>
+                                <p class="text-muted mb-0">Tu pedido está en camino</p>
+                                {% if pedido.estado == 'ENTREGADO' %}
+                                    <small class="text-muted">Enviado</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Entregado -->
+                        <div class="timeline-step {% if pedido.estado == 'ENTREGADO' %}completed{% endif %}">
+                            <div class="timeline-icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Pedido Entregado</h6>
+                                <p class="text-muted mb-0">¡Tu pedido ha sido entregado!</p>
+                                {% if pedido.estado == 'ENTREGADO' %}
+                                    <small class="text-muted">Entregado</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Cancelado (si aplica) -->
+                        {% if pedido.estado == 'CANCELADO' %}
+                        <div class="timeline-step cancelled">
+                            <div class="timeline-icon">
+                                <i class="fas fa-times"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>Pedido Cancelado</h6>
+                                <p class="text-muted mb-0">Este pedido ha sido cancelado</p>
+                                <small class="text-muted">Cancelado</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen del pedido -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Resumen del Pedido</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <p class="mb-2">
+                                <strong>Total de productos:</strong> {{ pedido.get_total_items }} artículo{{ pedido.get_total_items|pluralize }}
+                            </p>
+                            <p class="mb-2">
+                                <strong>Método de pago:</strong> {{ pedido.get_metodo_pago_display }}
+                            </p>
+                            <p class="mb-0">
+                                <strong>Estado de pago:</strong>
+                                {% if pedido.pagado %}
+                                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>Pagado</span>
+                                {% else %}
+                                    <span class="badge bg-warning"><i class="fas fa-clock me-1"></i>Pendiente</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <h4 class="text-success mb-0">${{ pedido.total }}</h4>
+                            <small class="text-muted">Total del pedido</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acciones -->
+            {% if user.is_authenticated and pedido.usuario == user %}
+            <div class="text-center mt-4">
+                <a href="{% url 'pedidos:detalle' pedido.numero_pedido %}" class="btn btn-futbol me-2">
+                    <i class="fas fa-eye me-2"></i>Ver Detalles Completos
+                </a>
+                <a href="{% url 'pedidos:historial' %}" class="btn btn-outline-futbol">
+                    <i class="fas fa-history me-2"></i>Ver Todos mis Pedidos
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.tracking-card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.tracking-timeline {
+    position: relative;
+}
+
+.timeline-step {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.timeline-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.5rem;
+    top: 3rem;
+    height: 2rem;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-step.completed::after {
+    background: var(--verde-principal);
+}
+
+.timeline-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    color: #6c757d;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+.timeline-step.completed .timeline-icon {
+    background: var(--verde-principal);
+    border-color: var(--verde-principal);
+    color: white;
+}
+
+.timeline-step.active .timeline-icon {
+    background: #007bff;
+    border-color: #007bff;
+    color: white;
+    animation: pulse 2s infinite;
+}
+
+.timeline-step.cancelled .timeline-icon {
+    background: #dc3545;
+    border-color: #dc3545;
+    color: white;
+}
+
+.timeline-content h6 {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.bg-futbol {
+    background-color: var(--verde-principal) !important;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
+</style>
+{% endblock %}

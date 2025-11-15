@@ -1,0 +1,49 @@
+{% extends 'base_auth.html' %}
+{% load static %}
+
+{% block title %}Iniciar Sesión - Gol Total{% endblock %}
+
+{% block content %}
+  <h2>Iniciar Sesión</h2>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-warning text-center py-2">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="POST" class="mt-3">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label for="username" class="form-label">Nombre de usuario</label>
+      <input
+        type="text"
+        name="username"
+        id="username"
+        class="form-control"
+        placeholder="Ingresa tu usuario"
+        required
+      />
+    </div>
+
+    <div class="mb-3">
+      <label for="password" class="form-label">Contraseña</label>
+      <input
+        type="password"
+        name="password"
+        id="password"
+        class="form-control"
+        placeholder="Ingresa tu contraseña"
+        required
+      />
+    </div>
+
+    <button type="submit" class="btn btn-success w-100 mt-2">Acceder</button>
+  </form>
+
+  <p class="mt-4 text-center">
+    ¿No tienes cuenta?
+    <a href="{% url 'usuarios:registro' %}">Regístrate aquí</a>
+  </p>
+{% endblock %}
+

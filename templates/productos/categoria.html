@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ categoria.nombre }} - Tienda de Fútbol{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header de Categoría -->
+    <div class="category-header mb-5">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'productos:inicio' %}">Inicio</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'productos:lista' %}">Productos</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ categoria.nombre }}</li>
+                    </ol>
+                </nav>
+                
+                <h1 class="category-title mb-3">
+                    {% if 'camiseta' in categoria.nombre|lower %}
+                        <i class="fas fa-tshirt me-3"></i>
+                    {% elif 'balon' in categoria.nombre|lower or 'pelota' in categoria.nombre|lower %}
+                        <i class="fas fa-futbol me-3"></i>
+                    {% elif 'bota' in categoria.nombre|lower or 'zapato' in categoria.nombre|lower %}
+                        <i class="fas fa-running me-3"></i>
+                    {% elif 'accesorio' in categoria.nombre|lower %}
+                        <i class="fas fa-medal me-3"></i>
+                    {% else %}
+                        <i class="fas fa-tag me-3"></i>
+                    {% endif %}
+                    {{ categoria.nombre }}
+                </h1>
+                
+                {% if categoria.descripcion %}
+                <p class="category-description text-muted">{{ categoria.descripcion }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-4 text-md-end">
+                <div class="category-stats">
+                    <div class="stat-card bg-light rounded p-3">
+                        <div class="stat-number fs-3 fw-bold text-success">{{ productos.paginator.count }}</div>
+                        <div class="stat-label text-muted">
+                            {% if productos.paginator.count == 1 %}
+                                Producto disponible
+                            {% else %}
+                                Productos disponibles
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Productos de la Categoría -->
+    {% if productos %}
+    <div class="products-section">
+        <!-- Filtros rápidos -->
+        <div class="filters-section mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter me-2"></i>
+                        Filtros rápidos:
+                    </h5>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="d-flex align-items-center justify-content-md-end mt-3 mt-md-0">
+                        <label for="ordenamiento" class="form-label me-2 mb-0">Ordenar:</label>
+                        <select id="ordenamiento" class="form-select" style="width: auto;" onchange="cambiarOrden(this.value)">
+                            <option value="nuevo">Más nuevo</option>
+                            <option value="precio_asc">Precio: menor a mayor</option>
+                            <option value="precio_desc">Precio: mayor a menor</option>
+                            <option value="nombre">Nombre A-Z</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-3">
+                <a href="{% url 'productos:categoria' categoria.slug %}" class="btn btn-outline-futbol btn-sm me-2">
+                    <i class="fas fa-th me-1"></i>Todos
+                </a>
+                <a href="{% url 'productos:lista' %}?categoria={{ categoria.slug }}&destacado=1" class="btn btn-outline-futbol btn-sm me-2">
+                    <i class="fas fa-star me-1"></i>Destacados
+                </a>
+                <a href="{% url 'productos:lista' %}?categoria={{ categoria.slug }}&oferta=1" class="btn btn-outline-futbol btn-sm">
+                    <i class="fas fa-percent me-1"></i>En Oferta
+                </a>
+            </div>
+        </div>
+        
+        <!-- Grid de Productos -->
+        <div class="row g-4">
+            {% for producto in productos %}
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card product-card">
+                    <div class="position-relative">
+                        {% if producto.imagen %}
+                            <img src="{{ producto.imagen.url }}" class="card-img-top product-image" alt="{{ producto.nombre }}">
+                        {% else %}
+                            <div class="product-image placeholder">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        {% endif %}
+                        
+                        {% if producto.destacado %}
+                            <span class="destacado-badge">
+                                <i class="fas fa-star me-1"></i>Destacado
+                            </span>
+                        {% endif %}
+                        
+                        {% if producto.tiene_descuento %}
+                            <span class="discount-badge">
+                                -{{ producto.porcentaje_descuento }}%
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-body">
+                        <h6 class="card-title">{{ producto.nombre }}</h6>
+                        
+                        {% if producto.marca %}
+                            <p class="text-muted small mb-2">
+                                <i class="fas fa-tag me-1"></i>{{ producto.marca }}
+                            </p>
+                        {% endif %}
+                        
+                        {% if producto.talla != 'UNICO' %}
+                            <p class="text-muted small mb-2">
+                                <i class="fas fa-ruler me-1"></i>{{ producto.get_talla_display }}
+                            </p>
+                        {% endif %}
+                        
+                        {% if producto.color %}
+                            <p class="text-muted small mb-2">
+                                <i class="fas fa-palette me-1"></i>{{ producto.color }}
+                            </p>
+                        {% endif %}
+                        
+                        <div class="price-section mb-3">
+                            {% if producto.tiene_descuento %}
+                                <span class="price-original">${{ producto.precio }}</span>
+                                <span class="price-offer ms-2">${{ producto.precio_oferta }}</span>
+                            {% else %}
+                                <span class="price-offer">${{ producto.precio }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'productos:detalle' producto.id producto.slug %}" 
+                               class="btn btn-futbol">
+                                <i class="fas fa-eye me-2"></i>Ver Detalles
+                            </a>
+                            
+                            {% if producto.disponible %}
+                                <button class="btn btn-outline-futbol btn-sm" onclick="agregarAlCarrito({{ producto.id }})">
+                                    <i class="fas fa-cart-plus me-1"></i>Agregar al Carrito
+                                </button>
+                            {% else %}
+                                <button class="btn btn-secondary btn-sm" disabled>
+                                    <i class="fas fa-ban me-1"></i>No Disponible
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Paginación -->
+        {% if productos.has_other_pages %}
+        <nav aria-label="Navegación de productos" class="mt-5">
+            <ul class="pagination">
+                {% if productos.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ productos.previous_page_number }}">
+                            <i class="fas fa-angle-left"></i> Anterior
+                        </a>
+                    </li>
+                {% endif %}
+                
+                {% for page_num in productos.paginator.page_range %}
+                    {% if page_num == productos.number %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                    {% elif page_num > productos.number|add:'-3' and page_num < productos.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_num }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if productos.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ productos.next_page_number }}">
+                            Siguiente <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+    
+    {% else %}
+    <!-- No hay productos en esta categoría -->
+    <div class="no-products text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-box-open text-muted" style="font-size: 4rem;"></i>
+        </div>
+        <h3 class="mb-3">No hay productos en esta categoría</h3>
+        <p class="text-muted mb-4">
+            Aún no hemos agregado productos a la categoría "{{ categoria.nombre }}". 
+            Vuelve pronto para ver las novedades.
+        </p>
+        <div>
+            <a href="{% url 'productos:lista' %}" class="btn btn-futbol me-2">
+                <i class="fas fa-th me-2"></i>Ver Todos los Productos
+            </a>
+            <a href="{% url 'productos:inicio' %}" class="btn btn-outline-futbol">
+                <i class="fas fa-home me-2"></i>Ir al Inicio
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function cambiarOrden(valor) {
+    const url = new URL(window.location);
+    url.searchParams.set('orden', valor);
+    window.location.href = url.toString();
+}
+
+// La función agregarAlCarrito ya está definida globalmente en base.html
+</script>
+{% endblock %}

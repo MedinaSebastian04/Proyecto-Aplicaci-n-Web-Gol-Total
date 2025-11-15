@@ -1,0 +1,64 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Mi perfil - Gol
+Total{% endblock %} {% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <h3 class="text-center mb-4" style="color: #16c65b">Mi Perfil</h3>
+
+          {% if messages %} {% for message in messages %}
+          <div class="alert alert-success text-center py-2">{{ message }}</div>
+          {% endfor %} {% endif %}
+
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="text-center mb-3">
+              {% if user.foto %}
+              <img
+                src="{{ user.foto.url }}"
+                alt="Foto de perfil"
+                class="rounded-circle"
+                width="100"
+                height="100"
+              />
+              {% else %}
+              <img
+                src="{% static 'images/avatar.png' %}"
+                alt="Sin foto"
+                class="rounded-circle"
+                width="100"
+                height="100"
+              />
+              {% endif %}
+            </div>
+
+            {{ form.as_p }}
+
+            <div class="d-grid mt-3">
+              <button type="submit" class="btn btn-success">
+                Guardar cambios
+              </button>
+            </div>
+          </form>
+
+          <hr />
+          <div class="text-center">
+            <a href="{% url 'usuarios:logout' %}" class="btn btn-danger w-100"
+              >Cerrar sesión</a
+            >
+          </div>
+          <div class="text-center mt-4">
+            <a
+              href="{% url 'pedidos:historial' %}"
+              class="btn btn-outline-success"
+            >
+              <i class="fas fa-boxes me-1"></i> Ver historial de compras
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

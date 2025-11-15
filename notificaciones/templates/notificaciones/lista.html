@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notificaciones - Gol Total{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="text-center mb-4 text-success">
+    <i class="fas fa-bell me-2"></i>Mis Notificaciones
+  </h2>
+
+  {% if notificaciones %}
+  <div class="list-group shadow-lg">
+    {% for noti in notificaciones %}
+    <div
+      class="list-group-item d-flex justify-content-between align-items-start {% if not noti.leido %}bg-light border-success{% endif %}"
+    >
+      <div class="ms-2 me-auto">
+        <div class="fw-bold text-success">{{ noti.titulo }}</div>
+        <p class="mb-1 text-muted">{{ noti.mensaje }}</p>
+        <small class="text-secondary"
+          ><i class="far fa-clock me-1"></i>{{ noti.fecha_creacion|date:"d/m/Y H:i" }}</small
+        >
+      </div>
+      {% if not noti.leido %}
+      <span class="badge bg-success rounded-pill">Nuevo</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-info text-center shadow-sm">
+    <i class="fas fa-info-circle me-1"></i> No tienes notificaciones por el
+    momento.
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Marcar todas las notificaciones como leídas al cargar la página
+  document.addEventListener("DOMContentLoaded", function () {
+    fetch("{% url 'notificaciones:marcar_todas_leidas' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCookie("csrftoken"),
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        // Actualiza el contador en la campanita
+        const notifCount = document.getElementById("notif-count");
+        if (notifCount) notifCount.style.display = "none";
+      })
+      .catch((error) =>
+        console.error("Error al marcar notificaciones como leídas:", error)
+      );
+  });
+</script>
+{% endblock %}
+
+
+
+

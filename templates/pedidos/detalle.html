@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Detalle del Pedido {{ pedido.numero_pedido }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'productos:inicio' %}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'pedidos:historial' %}">Mis Pedidos</a></li>
+            <li class="breadcrumb-item active">{{ pedido.numero_pedido }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header del pedido -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="mb-2">
+                <i class="fas fa-file-invoice me-2"></i>Pedido {{ pedido.numero_pedido }}
+            </h1>
+            <p class="text-muted mb-0">Realizado el {{ pedido.fecha_creacion|date:"d/m/Y" }} a las {{ pedido.fecha_creacion|time:"H:i" }}</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <span class="badge {% if pedido.estado == 'ENTREGADO' %}bg-success{% elif pedido.estado == 'CANCELADO' %}bg-danger{% elif pedido.estado == 'ENVIADO' %}bg-info{% elif pedido.estado == 'PROCESANDO' %}bg-warning{% else %}bg-secondary{% endif %} fs-6 p-3">
+                {{ pedido.get_estado_display }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="row">
+        <!-- Información del pedido -->
+        <div class="col-lg-8">
+            <!-- Items del pedido -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Productos del Pedido</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th class="text-center">Cantidad</th>
+                                    <th class="text-end">Precio Unitario</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.producto.imagen %}
+                                                <img src="{{ item.producto.imagen.url }}" 
+                                                     alt="{{ item.producto.nombre }}"
+                                                     class="me-3"
+                                                     style="width: 60px; height: 60px; object-fit: cover; border-radius: 0.25rem;">
+                                            {% else %}
+                                                <div class="bg-light me-3 d-flex align-items-center justify-content-center"
+                                                     style="width: 60px; height: 60px; border-radius: 0.25rem;">
+                                                    <i class="fas fa-image text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <strong>{{ item.producto.nombre }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ item.producto.categoria.nombre }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <span class="badge bg-light text-dark">{{ item.cantidad }}</span>
+                                    </td>
+                                    <td class="text-end align-middle">
+                                        ${{ item.precio }}
+                                    </td>
+                                    <td class="text-end align-middle">
+                                        <strong>${{ item.get_precio_total }}</strong>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seguimiento del pedido -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-truck me-2"></i>Seguimiento del Pedido</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% if pedido.estado == 'PENDIENTE' %}
+                            <div class="timeline-item active">
+                                <div class="timeline-marker bg-warning"></div>
+                                <div class="timeline-content">
+                                    <h6>Pedido Pendiente</h6>
+                                    <p class="text-muted mb-0">Tu pedido está siendo verificado.</p>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="timeline-item completed">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="timeline-content">
+                                    <h6>Pedido Confirmado</h6>
+                                    <p class="text-muted mb-0">Tu pedido ha sido confirmado.</p>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if pedido.estado == 'PROCESANDO' %}
+                            <div class="timeline-item active">
+                                <div class="timeline-marker bg-info"></div>
+                                <div class="timeline-content">
+                                    <h6>Preparando Pedido</h6>
+                                    <p class="text-muted mb-0">Estamos preparando tu pedido.</p>
+                                </div>
+                            </div>
+                        {% elif pedido.estado in 'ENVIADO,ENTREGADO' %}
+                            <div class="timeline-item completed">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="timeline-content">
+                                    <h6>Pedido Preparado</h6>
+                                    <p class="text-muted mb-0">Tu pedido está listo.</p>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if pedido.estado == 'ENVIADO' %}
+                            <div class="timeline-item active">
+                                <div class="timeline-marker bg-primary"></div>
+                                <div class="timeline-content">
+                                    <h6>Pedido Enviado</h6>
+                                    <p class="text-muted mb-0">Tu pedido está en camino.</p>
+                                </div>
+                            </div>
+                        {% elif pedido.estado == 'ENTREGADO' %}
+                            <div class="timeline-item completed">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="timeline-content">
+                                    <h6>Pedido Entregado</h6>
+                                    <p class="text-muted mb-0">¡Tu pedido ha sido entregado!</p>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if pedido.estado == 'CANCELADO' %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-danger"></div>
+                                <div class="timeline-content">
+                                    <h6>Pedido Cancelado</h6>
+                                    <p class="text-muted mb-0">Este pedido ha sido cancelado.</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información lateral -->
+        <div class="col-lg-4">
+            <!-- Resumen del pedido -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-calculator me-2"></i>Resumen del Pedido</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Productos ({{ pedido.get_total_items }}):</span>
+                        <span>${{ pedido.total }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Envío:</span>
+                        <span class="text-success">Gratis</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fs-5">
+                        <strong>Total:</strong>
+                        <strong class="text-success">${{ pedido.total }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información de entrega -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>Dirección de Entrega</h5>
+                </div>
+                <div class="card-body">
+                    <address class="mb-2">
+                        <strong>{{ pedido.nombre }} {{ pedido.apellido }}</strong><br>
+                        {{ pedido.direccion }}<br>
+                        {{ pedido.ciudad }}, {{ pedido.codigo_postal }}<br>
+                        <strong>Tel:</strong> {{ pedido.telefono }}<br>
+                        <strong>Email:</strong> {{ pedido.email }}
+                    </address>
+                </div>
+            </div>
+
+            <!-- Información de pago -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Información de Pago</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Método:</strong> {{ pedido.get_metodo_pago_display }}
+                    </p>
+                    <p class="mb-0">
+                        <strong>Estado:</strong>
+                        {% if pedido.pagado %}
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Pagado</span>
+                        {% else %}
+                            <span class="badge bg-warning"><i class="fas fa-clock me-1"></i>Pendiente</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="mt-4">
+                <a href="{% url 'pedidos:historial' %}" class="btn btn-outline-futbol w-100 mb-2">
+                    <i class="fas fa-arrow-left me-2"></i>Volver al Historial
+                </a>
+                <a href="{% url 'pedidos:seguimiento' %}?numero={{ pedido.numero_pedido }}" 
+                   class="btn btn-futbol w-100">
+                    <i class="fas fa-truck me-2"></i>Rastrear Pedido
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    top: 0;
+    height: 100%;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2.25rem;
+    top: 0.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #dee2e6;
+}
+
+.timeline-item.active .timeline-marker {
+    animation: pulse 2s infinite;
+}
+
+.timeline-item.completed .timeline-marker {
+    background: var(--verde-principal) !important;
+}
+
+.timeline-content h6 {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 2px #dee2e6; }
+    50% { box-shadow: 0 0 0 8px rgba(0,123,255,0.3); }
+    100% { box-shadow: 0 0 0 2px #dee2e6; }
+}
+
+.badge {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+}
+</style>
+{% endblock %}
